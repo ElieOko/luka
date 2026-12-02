@@ -108,7 +108,7 @@ function toggleMode() {
       <div class="overlay">
         <LukaLogo light :height="32" />
         <blockquote>
-          « Luka trouve les offres pour des millions de jeunes qui ne savent pas où chercher. »
+          « Luka ouvre l’emploi, puis relie les savoirs. En RDC, et depuis la diaspora. »
         </blockquote>
         <p>Kinshasa · Lubumbashi · Goma</p>
       </div>
@@ -120,7 +120,7 @@ function toggleMode() {
         <p class="lead">
           {{
             step === 'id'
-              ? 'Numéro congolais. Un code SMS, sans mot de passe.'
+              ? 'Numéro congolais, depuis la RDC ou la diaspora. Un code SMS, sans mot de passe.'
               : `Code envoyé au ${phoneShown}.`
           }}
         </p>

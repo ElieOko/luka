@@ -1,19 +1,27 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import EggNest from '@/components/network/EggNest.vue'
 import LockedCard from '@/components/ui/LockedCard.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
+import ViewSwitch from '@/components/ui/ViewSwitch.vue'
 import { ADVICE, PUBLIC_NEWS } from '@/data/learner'
 import { advicePreviewLimit, learnerUnlocked, offerPreviewLimit } from '@/data/plans'
 import { firstName } from '@/domain/models'
+import { canHatchPercent, profilePercent } from '@/domain/profileCompleteness'
+import { matchesFor } from '@/domain/valueChain'
 import { useCatalogStore } from '@/stores/catalog'
 import { useSessionStore } from '@/stores/session'
 
 const session = useSessionStore()
 const catalog = useCatalogStore()
 const router = useRouter()
+const route = useRoute()
 
+const nest = ref(route.query.vue === 'chaine')
 const learner = computed(() => session.isLearner)
+const ownPercent = computed(() => profilePercent(session.profile))
+const network = computed(() => matchesFor(session.profile))
 const preview = computed(() => {
   const limit = session.profile ? Math.min(6, offerPreviewLimit(session.profile)) : 6
   return catalog.filteredOffers.slice(0, Number.isFinite(limit) ? limit : 6)
@@ -27,6 +35,18 @@ const kpis = computed(() => [
   { label: 'Métier suivi', value: session.profile?.tradeTitle || session.profile?.profession?.title || '—' },
   { label: 'Ville', value: session.profile?.cityName || 'RDC' },
 ])
+
+watch(
+  () => route.query.vue,
+  (vue) => {
+    nest.value = vue === 'chaine'
+  },
+)
+watch(nest, (value) => {
+  const onChain = route.query.vue === 'chaine'
+  if (value === onChain) return
+  void router.replace({ query: value ? { vue: 'chaine' } : {} })
+})
 </script>
 
 <template>
@@ -36,18 +56,28 @@ const kpis = computed(() => [
       :subtitle="learner ? 'News, tendances et orientation — un dossier à la fois.' : 'Les ouvertures correspondant à ton métier et ta ville.'"
     >
       <template #actions>
-        <button v-if="!learner" class="ghost" type="button" @click="router.push('/app/offres')">Toutes les offres</button>
+        <ViewSwitch :nest="nest" @change="nest = $event" />
+        <button v-if="!learner && !nest" class="ghost" type="button" @click="router.push('/app/offres')">Toutes les offres</button>
       </template>
     </PageHeader>
 
-    <section class="kpis">
+    <EggNest
+      v-if="nest"
+      :matches="network"
+      :own-percent="ownPercent"
+      :own-ready="canHatchPercent(ownPercent)"
+      :learner="learner"
+      @profile="router.push('/app/profil')"
+    />
+
+    <section v-if="!nest" class="kpis">
       <article v-for="item in kpis" :key="item.label">
         <span>{{ item.label }}</span>
         <strong>{{ item.value }}</strong>
       </article>
     </section>
 
-    <div class="layout">
+    <div v-if="!nest" class="layout">
       <section>
         <template v-if="learner">
           <h2>Conseil du moment</h2>

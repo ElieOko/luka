@@ -5,6 +5,7 @@ import PageHeader from '@/components/ui/PageHeader.vue'
 import { RDC } from '@/data/catalog'
 import { learnerUnlocked, planById, proUnlocked } from '@/data/plans'
 import { ACCOUNT_KINDS } from '@/domain/models'
+import { HATCH_THRESHOLD, profileChecks, profilePercent } from '@/domain/profileCompleteness'
 import { useSessionStore } from '@/stores/session'
 
 const session = useSessionStore()
@@ -13,16 +14,8 @@ const profile = computed(() => session.profile)
 const plan = computed(() => planById(profile.value?.planId ?? 'starter'))
 const premium = computed(() => Boolean(profile.value && (profile.value.isPremium || proUnlocked(profile.value))))
 const completeness = computed(() => {
-  const p = profile.value
-  const learner = p?.accountKind === 'learner'
-  const checks = [
-    Boolean(p?.displayName),
-    Boolean(p?.cityName),
-    Boolean(p?.profession || p?.tradeTitle),
-    Boolean(p?.email.includes('@')),
-  ]
-  if (!learner) checks.push(Boolean(p?.cvFileName))
-  return { done: checks.filter(Boolean).length, total: checks.length }
+  const checks = profileChecks(profile.value)
+  return { done: checks.filter((item) => item.done).length, total: checks.length, percent: profilePercent(profile.value) }
 })
 
 function onCv(event: Event) {
@@ -85,8 +78,8 @@ function onCv(event: Event) {
       </section>
       <section class="card">
         <h2>Complétude</h2>
-        <p>{{ completeness.done }} / {{ completeness.total }}</p>
-        <div class="bar"><i :style="{ width: `${(completeness.done / completeness.total) * 100}%` }" /></div>
+        <p>{{ completeness.done }} / {{ completeness.total }} · {{ completeness.percent }} % — éclosion à {{ HATCH_THRESHOLD }} %</p>
+        <div class="bar"><i :style="{ width: `${completeness.percent}%` }" /></div>
         <label class="cv">
           <input type="file" accept=".pdf,.doc,.docx" hidden @change="onCv" />
           {{ profile.cvFileName || 'Charger un CV (PDF, DOC)' }}

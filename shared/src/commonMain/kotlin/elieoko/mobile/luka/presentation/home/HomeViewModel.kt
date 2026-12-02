@@ -6,8 +6,10 @@ import elieoko.mobile.luka.domain.model.City
 import elieoko.mobile.luka.domain.model.CongoCatalog
 import elieoko.mobile.luka.domain.model.HomeFeed
 import elieoko.mobile.luka.domain.model.JobOffer
+import elieoko.mobile.luka.domain.model.NetworkMatch
 import elieoko.mobile.luka.domain.model.TradeChip
 import elieoko.mobile.luka.domain.model.UserProfile
+import elieoko.mobile.luka.domain.model.ValueChain
 import elieoko.mobile.luka.domain.repository.CatalogRepository
 import elieoko.mobile.luka.domain.repository.SessionRepository
 import elieoko.mobile.luka.domain.usecase.OfferFilters
@@ -35,6 +37,7 @@ data class HomeUiState(
     val cities: List<City> = CongoCatalog.cities,
     val trades: List<TradeChip> = TradeChip.fromLocal(),
     val refreshing: Boolean = false,
+    val network: List<NetworkMatch> = emptyList(),
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -86,6 +89,7 @@ class HomeViewModel(
                     cities = catalogUi.first,
                     trades = catalogUi.second,
                     refreshing = catalogUi.third,
+                    network = ValueChain.matchesFor(session.profile),
                 )
             }
         }

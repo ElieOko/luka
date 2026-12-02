@@ -1,8 +1,19 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import HatchingEgg from '@/components/network/HatchingEgg.vue'
 import MarketingNav from '@/components/layout/MarketingNav.vue'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
 import { PAID_PLANS, STARTER_PLAN } from '@/data/plans'
+import { seedNetwork } from '@/domain/valueChain'
+
+const hatched = ref(new Set(['amina']))
+function toggleEgg(id: string) {
+  const next = new Set(hatched.value)
+  if (next.has(id)) next.delete(id)
+  else next.add(id)
+  hatched.value = next
+}
 
 const mockOffers = [
   { role: 'Analyste risque', company: 'Rawbank', city: 'Kinshasa', contract: 'CDI' },
@@ -10,6 +21,7 @@ const mockOffers = [
   { role: 'Géologue junior', company: 'Minière', city: 'Kolwezi', contract: 'Stage' },
   { role: 'Chargé de programmes', company: 'ONG', city: 'Goma', contract: 'CDI' },
 ]
+const previewEggs = seedNetwork()
 </script>
 
 <template>
@@ -18,20 +30,20 @@ const mockOffers = [
     <main>
       <section class="hero">
         <div class="copy">
-          <p class="kicker">Plateforme emploi · République démocratique du Congo</p>
-          <h1>Le marché du travail congolais, lu clairement.</h1>
+          <p class="kicker">Première version · République démocratique du Congo</p>
+          <h1>L’emploi, lu clairement.<br />La chaîne, construite humainement.</h1>
           <p class="lead">
-            Luka est un espace web pour suivre un métier, filtrer les ouvertures Casanayo et
-            lire les tendances — Kinshasa, Lubumbashi, Goma. Un compte, un métier, un tableau de bord.
+            Luka suit un métier, ouvre les offres Casanayo, et met en relation les savoir-faire —
+            Kinshasa, Lubumbashi, Goma, et la diaspora qui travaille avec le pays.
           </p>
           <div class="actions">
             <RouterLink class="primary" to="/auth?signup=1">Créer un compte</RouterLink>
             <RouterLink class="ghost" to="/auth">Se connecter</RouterLink>
           </div>
           <ul class="proof">
-            <li>Authentification par SMS</li>
-            <li>Catalogue officiel métiers / villes</li>
-            <li>Apprenant ou professionnel</li>
+            <li>SMS, sans mot de passe</li>
+            <li>RDC d’abord · diaspora bienvenue</li>
+            <li>Radar d’offres + chaîne de valeur</li>
           </ul>
         </div>
         <div class="preview" aria-hidden="true">
@@ -40,8 +52,8 @@ const mockOffers = [
               <strong>Luka</strong>
               <span class="on">Tableau de bord</span>
               <span>Offres</span>
+              <span>Chaîne</span>
               <span>Marché</span>
-              <span>Analyses</span>
             </aside>
             <div class="board">
               <header>
@@ -71,51 +83,72 @@ const mockOffers = [
               </table>
             </div>
           </div>
-          <img class="city" src="/images/onboarding_kinshasa_1.jpg" alt="" />
         </div>
       </section>
 
       <section class="stats">
         <div class="inner row">
           <p><strong>1 métier</strong> suivi à la fois</p>
-          <p><strong>RDC</strong> d’abord — villes du catalogue</p>
-          <p><strong>SMS</strong> sans mot de passe</p>
-          <p><strong>API</strong> préférences Casanayo</p>
+          <p><strong>RDC</strong> — le terrain, les villes, le marché</p>
+          <p><strong>Diaspora</strong> — le pont vers le pays</p>
+          <p><strong>60 %</strong> de profil pour éclore</p>
         </div>
       </section>
 
       <section id="offres" class="band">
         <div class="inner">
           <header class="sec">
-            <h2>Conçu pour le bureau, pas pour un fil mobile.</h2>
-            <p>Sidebar, recherche, tableaux et lecture longue — pour travailler depuis un ordinateur.</p>
+            <p class="kicker">Produit</p>
+            <h2>Deux vues. Un même rouge.</h2>
+            <p>Le radar des ouvertures reste intact. Une seconde vue relie les personnes qui complètent la chaîne.</p>
           </header>
           <div class="grid3">
             <article>
-              <h3>Offres ciblées</h3>
-              <p>Un métier à la fois. Ville et domaine issus du catalogue officiel, filtrables en colonnes.</p>
+              <h3>Radar</h3>
+              <p>Offres ciblées, tendances, analyses. Un métier, une ville, un tableau de bord — comme une plateforme de marché.</p>
             </article>
             <article>
-              <h3>News &amp; orientation</h3>
-              <p>Pour les apprenants : MIT, filières, conseils — un dossier éditorial, pas un scroll infini.</p>
+              <h3>Chaîne</h3>
+              <p>Des œufs. Quand un profil atteint 60 %, il éclot : on voit ce que la personne sait faire, puis on la relie.</p>
             </article>
             <article>
-              <h3>Analyses pro</h3>
-              <p>CV, volume d’ouvertures et marché agrégé pour les comptes professionnels.</p>
+              <h3>RDC + diaspora</h3>
+              <p>Le pays d’abord. Bruxelles, Paris, Johannesburg : ceux qui veulent compléter la chaîne depuis l’extérieur.</p>
             </article>
           </div>
         </div>
       </section>
 
+      <section id="chaine" class="inner nest-sec">
+        <header class="sec">
+          <p class="kicker">Mise en relation</p>
+          <h2>La valeur se construit en éclosions.</h2>
+          <p>
+            Mines, logistique, finance, logiciel, droit — chaque maillon est une personne.
+            Un œuf n’éclot que si le compte est assez complet.
+          </p>
+        </header>
+        <div class="nest">
+          <HatchingEgg
+            v-for="node in previewEggs"
+            :key="node.id"
+            :node="node"
+            :hatched="hatched.has(node.id)"
+            @select="toggleEgg(node.id)"
+          />
+        </div>
+        <p class="caption">Amina, Kolwezi · 92 % — éclose. Les autres attendent un clic, ou un profil plus plein.</p>
+      </section>
+
       <section id="fonctionnement" class="inner steps">
         <header class="sec">
-          <h2>Trois étapes</h2>
+          <h2>Trois gestes</h2>
           <p>Le même parcours que l’app, dans une interface de plateforme.</p>
         </header>
         <ol>
-          <li><strong>Compte SMS</strong><span>Numéro congolais, type apprenant ou professionnel.</span></li>
+          <li><strong>Compte SMS</strong><span>Numéro congolais, depuis Kinshasa ou depuis l’étranger.</span></li>
           <li><strong>Métier et ville</strong><span>Un métier. La RDC d’abord. Les préférences partent à l’API.</span></li>
-          <li><strong>Tableau de bord</strong><span>Offres, tendances et lectures, filtrables.</span></li>
+          <li><strong>Radar ou chaîne</strong><span>Les offres d’un côté. Les œufs de l’autre.</span></li>
         </ol>
       </section>
 
@@ -146,8 +179,8 @@ const mockOffers = [
 
       <section class="cta-band">
         <div class="inner">
-          <h2>Ouvre ton radar depuis le navigateur.</h2>
-          <p>Crée un compte, choisis un métier, et Luka charge les ouvertures Casanayo.</p>
+          <h2>Entre dans la chaîne.</h2>
+          <p>Crée un compte, choisis un métier, et Luka ouvre le radar — puis les œufs.</p>
           <RouterLink class="primary" to="/auth?signup=1">Créer un compte</RouterLink>
         </div>
       </section>
@@ -164,43 +197,44 @@ const mockOffers = [
 .hero {
   max-width: var(--content);
   margin: 0 auto;
-  padding: 48px 28px 64px;
+  padding: 56px 28px 72px;
   display: grid;
-  grid-template-columns: 0.92fr 1.08fr;
-  gap: 48px;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 56px;
   align-items: center;
 }
 .kicker {
   color: var(--luka-red);
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  font-size: 12px;
-  margin: 0 0 12px;
+  font-size: 11px;
+  margin: 0 0 14px;
 }
 h1 {
-  font-size: clamp(36px, 4.6vw, 54px);
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-  margin: 0 0 16px;
+  font-size: clamp(36px, 4.8vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  margin: 0 0 18px;
   font-weight: 800;
 }
 .lead {
   font-size: 18px;
   color: var(--luka-muted);
-  line-height: 1.55;
-  max-width: 48ch;
+  line-height: 1.6;
+  max-width: 46ch;
+  margin: 0;
 }
 .actions {
   display: flex;
   gap: 12px;
-  margin: 28px 0 18px;
+  margin: 32px 0 18px;
 }
 .primary,
 .ghost {
   text-decoration: none;
   height: 48px;
-  padding: 0 20px;
+  padding: 0 22px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -217,71 +251,71 @@ h1 {
 .proof {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
+  gap: 8px 20px;
   padding: 0;
   margin: 0;
   list-style: none;
   color: var(--luka-muted);
   font-size: 13px;
 }
+.proof li {
+  white-space: nowrap;
+}
 .preview {
   position: relative;
 }
 .chrome {
   display: grid;
-  grid-template-columns: 132px 1fr;
+  grid-template-columns: 124px 1fr;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 20px;
   box-shadow: var(--shadow);
-  min-height: 380px;
+  min-height: 400px;
   overflow: hidden;
 }
 .chrome aside {
   background: #faf7f7;
   border-right: 1px solid var(--line);
-  padding: 18px 12px;
+  padding: 20px 14px;
   display: grid;
   align-content: start;
-  gap: 8px;
+  gap: 10px;
   font-size: 12px;
   color: var(--luka-muted);
 }
 .chrome aside strong {
   color: var(--luka-ink);
   font-size: 15px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 .chrome aside .on {
   color: var(--luka-red);
   font-weight: 700;
 }
 .board {
-  padding: 14px 16px 18px;
+  padding: 16px 18px 20px;
 }
 .board header {
   display: flex;
   gap: 10px;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 .board header input {
   flex: 1;
-  height: 32px;
+  height: 34px;
   border-radius: 999px;
   border: 1px solid var(--line);
   padding: 0 12px;
   background: var(--canvas);
   font-size: 12px;
 }
-.board header b {
-  font-size: 12px;
-}
 .kpis {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 .kpis article {
   border: 1px solid var(--line);
@@ -309,19 +343,8 @@ th {
   border-bottom: 1px solid var(--line);
 }
 td {
-  padding: 8px 0;
+  padding: 9px 0;
   border-bottom: 1px solid var(--line);
-}
-.city {
-  position: absolute;
-  width: 148px;
-  height: 108px;
-  object-fit: cover;
-  border-radius: 14px;
-  right: -18px;
-  bottom: -22px;
-  border: 3px solid #fff;
-  box-shadow: var(--shadow);
 }
 .stats {
   border-block: 1px solid var(--line);
@@ -331,7 +354,7 @@ td {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 12px;
-  padding: 22px 28px;
+  padding: 26px 28px;
 }
 .row p {
   margin: 0;
@@ -344,41 +367,63 @@ td {
 .inner {
   max-width: var(--content);
   margin: 0 auto;
-  padding: 72px 28px;
+  padding: 80px 28px;
 }
 .sec {
-  max-width: 52ch;
+  max-width: 54ch;
 }
 .grid3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-  margin-top: 28px;
+  gap: 16px;
+  margin-top: 32px;
 }
 .grid3 article {
-  padding: 24px;
+  padding: 26px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fff;
 }
 h2 {
-  font-size: 32px;
-  letter-spacing: -0.03em;
-  margin: 0 0 8px;
+  font-size: 34px;
+  letter-spacing: -0.035em;
+  margin: 0 0 10px;
 }
 .sec p,
 .grid3 p,
-.steps span {
+.steps span,
+.caption {
   color: var(--luka-muted);
   margin: 0;
-  line-height: 1.5;
+  line-height: 1.55;
+}
+.nest-sec {
+  scroll-margin-top: 88px;
+}
+.nest-sec .nest {
+  margin-top: 32px;
+  min-height: 280px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 24% 30%, #7a1a28, transparent 46%),
+    radial-gradient(circle at 80% 80%, #3d0a12, #14080a 72%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 28px 16px 20px;
+}
+.caption {
+  margin-top: 14px;
+  font-size: 13px;
 }
 .steps ol {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
+  gap: 16px;
   padding: 0;
-  margin: 28px 0 0;
+  margin: 32px 0 0;
   list-style: none;
   counter-reset: step;
 }
@@ -386,7 +431,7 @@ h2 {
   border: 1px solid var(--line);
   background: #fff;
   border-radius: var(--radius);
-  padding: 22px;
+  padding: 24px;
   counter-increment: step;
   display: grid;
   gap: 8px;
@@ -400,13 +445,13 @@ h2 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
-  margin-top: 28px;
+  margin-top: 32px;
 }
 .plans article {
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 18px;
-  padding: 22px;
+  padding: 24px;
   position: relative;
 }
 .plans .hi {
@@ -452,7 +497,7 @@ h2 {
   color: #fff;
 }
 .cta-band .inner {
-  padding: 56px 28px;
+  padding: 64px 28px;
   display: grid;
   justify-items: start;
   gap: 10px;
@@ -476,9 +521,6 @@ h2 {
     grid-template-columns: 1fr;
   }
   .chrome aside {
-    display: none;
-  }
-  .city {
     display: none;
   }
 }

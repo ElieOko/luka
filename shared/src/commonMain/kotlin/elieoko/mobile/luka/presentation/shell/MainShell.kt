@@ -149,6 +149,7 @@ fun MainShell() {
                                 onOpenTrends = { tab = if (learner) MainTab.Trends else MainTab.Market },
                                 onOpenOrientation = { tab = if (learner) MainTab.Orientation else MainTab.Insights },
                                 onUnlock = { accountPage = AccountPage.Subscription },
+                                onOpenProfile = { tab = MainTab.Profile },
                                 viewModel = homeVm,
                             )
                             MainTab.News -> NewsScreen(

@@ -85,11 +85,13 @@ fun HomeScreen(
     onOpenTrends: () -> Unit,
     onOpenOrientation: () -> Unit,
     onUnlock: () -> Unit = {},
+    onOpenProfile: () -> Unit = {},
     viewModel: HomeViewModel,
 ) {
     val state by viewModel.state.collectAsState()
     val uriHandler = LocalUriHandler.current
     var showFilters by rememberSaveable { mutableStateOf(false) }
+    var nestView by rememberSaveable { mutableStateOf(false) }
     val isFree = state.profile?.isPremium != true &&
         (state.profile?.planId.isNullOrBlank() || state.profile?.planId == "starter")
     val learner = state.profile?.isLearner == true
@@ -147,7 +149,16 @@ fun HomeScreen(
                             "L’emploi vient à toi. 5 pistes, puis tout voir."
                         },
                     )
-                    if (learner) {
+                    HomeViewSwitch(nest = nestView, onChange = { nestView = it })
+                    Spacer(Modifier.height(12.dp))
+                    if (nestView) {
+                        NetworkNest(
+                            profile = state.profile,
+                            matches = state.network,
+                            onOpenProfile = onOpenProfile,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                    } else if (learner) {
                         LearnerHomeBody(
                             profile = state.profile,
                             onNews = onOpenNews,

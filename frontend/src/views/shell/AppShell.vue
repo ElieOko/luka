@@ -17,14 +17,16 @@ const kindLabel = computed(() => (learner.value ? 'Apprenant' : 'Professionnel')
 const links = computed(() => {
   if (learner.value) {
     return [
-      { to: '/app/accueil', label: 'Tableau de bord' },
+      { to: '/app/accueil', label: 'Radar' },
+      { to: '/app/accueil?vue=chaine', label: 'Chaîne' },
       { to: '/app/news', label: 'News' },
       { to: '/app/tendances', label: 'Tendances' },
       { to: '/app/orientation', label: 'Orientation' },
     ]
   }
   return [
-    { to: '/app/accueil', label: 'Tableau de bord' },
+    { to: '/app/accueil', label: 'Radar' },
+    { to: '/app/accueil?vue=chaine', label: 'Chaîne' },
     { to: '/app/offres', label: 'Offres' },
     { to: '/app/tendances', label: 'Marché' },
     { to: '/app/analyses', label: 'Analyses' },
@@ -32,6 +34,8 @@ const links = computed(() => {
 })
 
 function active(path: string) {
+  if (path.includes('vue=chaine')) return route.path === '/app/accueil' && route.query.vue === 'chaine'
+  if (path === '/app/accueil') return route.path === '/app/accueil' && route.query.vue !== 'chaine'
   return route.path === path || (path !== '/app/accueil' && route.path.startsWith(path))
 }
 
@@ -126,7 +130,7 @@ onMounted(() => {
 aside {
   background: #fff;
   border-right: 1px solid var(--line);
-  padding: 22px 14px;
+  padding: 24px 12px;
   display: flex;
   flex-direction: column;
   position: sticky;

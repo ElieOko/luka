@@ -582,6 +582,48 @@ class LukaDomainTest {
         assertFails { elieoko.mobile.luka.core.PhoneNumbers.forPayment("82") }
     }
 
+    @Test
+    fun profileCompletenessUnlocksHatchAtSixtyPercent() {
+        val empty = session().profile
+        assertEquals(20, elieoko.mobile.luka.domain.model.ProfileCompleteness.percent(empty))
+        assertFalse(elieoko.mobile.luka.domain.model.ProfileCompleteness.canHatch(empty))
+        val almost = empty.copy(
+            cityName = "Kinshasa",
+            profession = Profession.FINANCE,
+            email = "grace@luka.cd",
+        )
+        assertEquals(80, elieoko.mobile.luka.domain.model.ProfileCompleteness.percent(almost))
+        assertTrue(elieoko.mobile.luka.domain.model.ProfileCompleteness.canHatch(almost))
+        val completedFlag = empty.copy(profileCompleted = true)
+        assertEquals(100, elieoko.mobile.luka.domain.model.ProfileCompleteness.percent(completedFlag))
+    }
+
+    @Test
+    fun valueChainHatchesReadyEggsAndLinksComplementaryRoles() {
+        val nodes = elieoko.mobile.luka.domain.model.ValueChain.seed()
+        assertEquals(10, nodes.size)
+        assertTrue(nodes.any { it.hatchable })
+        assertTrue(nodes.any { !it.hatchable })
+        assertTrue(nodes.any { it.diaspora })
+        val sarah = nodes.first { it.id == "sarah" }
+        val amina = nodes.first { it.id == "amina" }
+        assertFalse(sarah.hatchable)
+        assertTrue(amina.hatchable)
+        assertTrue(
+            elieoko.mobile.luka.domain.model.ValueChain.complementary(
+                elieoko.mobile.luka.domain.model.ChainRole.SOURCE,
+                elieoko.mobile.luka.domain.model.ChainRole.CRAFT,
+            ),
+        )
+        val viewer = session(profession = Profession.MINING).profile.copy(cityName = "Kolwezi")
+        val ranked = elieoko.mobile.luka.domain.model.ValueChain.matchesFor(viewer, nodes)
+        assertEquals("amina", ranked.first().node.id)
+        assertTrue(ranked.first().score >= 40)
+        val related = elieoko.mobile.luka.domain.model.ValueChain.relatedTo(amina)
+        assertEquals(3, related.size)
+        assertTrue(related.none { it.node.id == "amina" })
+    }
+
     private fun session(
         profession: Profession? = null,
         country: String? = null,
