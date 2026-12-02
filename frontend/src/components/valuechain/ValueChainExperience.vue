@@ -31,6 +31,8 @@ const relations = ref(new Set<string>())
 const shape = ref<ShapeKey>('circle')
 const selectedPerson = ref<string | null>(null)
 const requested = ref(new Set<string>())
+const networkExpanded = ref(false)
+const joinBlockedHint = ref(false)
 
 const canJoin = computed(() => canJoinChain(props.ownPercent))
 const hatched = computed(() => coverage(chains.value) >= HATCH_THRESHOLD_CHAIN)
@@ -52,16 +54,24 @@ const shown = computed(() => {
 })
 
 function onLinkClick({ chainId, linkId }: { chainId: string; linkId: string }) {
-  if (!canJoin.value) {
-    emit('profile')
-    return
-  }
   const chain = chains.value.find((c) => c.id === chainId)
   const link = chain?.links.find((l) => l.id === linkId)
   if (!link) return
-  if (!link.personId) chains.value = join(chains.value, chainId, linkId, 'me')
-  else if (link.personId === 'me') chains.value = leave(chains.value, chainId, linkId)
-  else selectedPerson.value = link.personId
+  if (link.personId && link.personId !== 'me') {
+    joinBlockedHint.value = false
+    selectedPerson.value = link.personId
+    return
+  }
+  if (link.personId === 'me' && canJoin.value) {
+    chains.value = leave(chains.value, chainId, linkId)
+    return
+  }
+  if (!link.personId && canJoin.value) {
+    joinBlockedHint.value = false
+    chains.value = join(chains.value, chainId, linkId, 'me')
+    return
+  }
+  if (!link.personId && !canJoin.value) joinBlockedHint.value = true
 }
 
 async function addChain() {
@@ -95,6 +105,7 @@ function toggleRelation(key: string) {
         Prends un maillon libre, fais éclore l’œuf quand la couverture atteint 60 %, puis explore le réseau (cercle,
         chaîne, étoile, grappe, vague) et les fiches de cohésion.
       </p>
+      <p v-if="joinBlockedHint" class="hint-block">Complète ton profil pour prendre un maillon libre — les maillons occupés restent consultables ici.</p>
       <button v-if="!canJoin" type="button" class="cta" @click="emit('profile')">Compléter le profil</button>
     </article>
 
@@ -108,8 +119,13 @@ function toggleRelation(key: string) {
       @add="addChain"
     />
 
-    <div v-if="hatched" class="network-block">
-      <h3>Réseau de la chaîne</h3>
+    <div v-if="hatched" class="network-block" :class="{ expanded: networkExpanded }">
+      <div class="net-head">
+        <h3>Réseau de la chaîne</h3>
+        <button type="button" class="expand" @click="networkExpanded = !networkExpanded">
+          {{ networkExpanded ? 'Réduire' : 'Agrandir' }}
+        </button>
+      </div>
       <div class="chips">
         <button
           v-for="(meta, key) in SHAPES"
@@ -122,17 +138,20 @@ function toggleRelation(key: string) {
         </button>
       </div>
       <p class="cap">{{ SHAPES[shape].caption }}</p>
-      <ValueChainNetwork
-        :people="netPeople"
-        :roles="roles"
-        :relations="relations"
-        :recommended="recommended"
-        :shape="shape"
-        :selected-id="shown?.id"
-        @select="selectedPerson = $event"
-        @toggle="toggleRelation"
-      />
-      <p class="hint">Touche un trait pour établir ou retirer une relation, un profil pour ouvrir sa fiche.</p>
+      <div class="net-frame">
+        <ValueChainNetwork
+          :people="netPeople"
+          :roles="roles"
+          :relations="relations"
+          :recommended="recommended"
+          :shape="shape"
+          :selected-id="shown?.id"
+          :expanded="networkExpanded"
+          @select="selectedPerson = $event"
+          @toggle="toggleRelation"
+        />
+      </div>
+      <p class="hint">Initiales sur le graphe — clique un nœud pour la fiche complète.</p>
       <ProfileCard
         v-if="shown"
         :person="shown"
@@ -158,6 +177,16 @@ function toggleRelation(key: string) {
 .wrap {
   display: grid;
   gap: 18px;
+  background: var(--luka-cream, var(--k-blush));
+  border: 1px solid var(--k-rose);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.hint-block {
+  margin: 8px 0 0;
+  color: var(--k-deep);
+  font-size: 13px;
+  font-weight: 600;
 }
 .status {
   background: #fff;
@@ -206,6 +235,35 @@ h3 {
 .network-block {
   display: grid;
   gap: 12px;
+  border: 1px solid var(--k-rose);
+  border-radius: 16px;
+  padding: 14px;
+  background: #fff;
+}
+.net-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.expand {
+  border: 1px solid var(--k-rose);
+  background: var(--k-blush);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-weight: 600;
+  color: var(--k-deep);
+  cursor: pointer;
+}
+.net-frame {
+  max-height: 220px;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--k-rose);
+  background: #fff;
+}
+.network-block.expanded .net-frame {
+  max-height: none;
 }
 .chips {
   display: flex;

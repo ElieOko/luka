@@ -8,6 +8,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +48,7 @@ fun ValueChainNetwork(
     onSelect: (String) -> Unit,
     onToggleRelation: (Relation) -> Unit,
     modifier: Modifier = Modifier,
+    expanded: Boolean = false,
 ) {
     val measurer = rememberTextMeasurer()
     var canvasSize by remember { mutableStateOf(Size.Zero) }
@@ -74,8 +76,14 @@ fun ValueChainNetwork(
     val ptsNow by rememberUpdatedState(pts)
     val pairs = remember(n) { (0 until n).flatMap { i -> (i + 1 until n).map { j -> i to j } } }
 
+    val sizeModifier = if (expanded) {
+        Modifier.fillMaxWidth().aspectRatio(1.35f)
+    } else {
+        Modifier.fillMaxWidth().height(200.dp)
+    }
+
     Canvas(
-        modifier.fillMaxWidth().aspectRatio(2f)
+        modifier.then(sizeModifier)
             .onSizeChanged { canvasSize = Size(it.width.toFloat(), it.height.toFloat()) }
             .pointerInput(people, relations, recommended) {
                 detectTapGestures { tap ->
@@ -126,13 +134,27 @@ fun ValueChainNetwork(
             val sel = p.id == selectedId
             drawCircle(if (sel) KRed.Deep else KRed.Blush, 26.dp.toPx(), c)
             drawCircle(KRed.Deep, 26.dp.toPx(), c, style = Stroke((if (sel) 3 else 2).dp.toPx()))
-            label(measurer, p.initials, c.x, c.y - 9.dp.toPx(),
-                TextStyle(color = if (sel) Color.White else KRed.Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium))
-            label(measurer, p.name, c.x, c.y + 32.dp.toPx(),
-                TextStyle(color = KRed.Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium))
-            roles[p.id]?.let {
-                label(measurer, it, c.x, c.y + 48.dp.toPx(),
-                    TextStyle(color = KRed.Ink.copy(alpha = .7f), fontSize = 11.sp))
+            label(
+                measurer,
+                p.initials,
+                c.x,
+                c.y - 6.dp.toPx(),
+                TextStyle(
+                    color = if (sel) Color.White else KRed.Ink,
+                    fontSize = if (sel) 14.sp else 12.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
+            )
+            if (sel) {
+                roles[p.id]?.let {
+                    label(
+                        measurer,
+                        it,
+                        c.x,
+                        c.y + 34.dp.toPx(),
+                        TextStyle(color = KRed.Ink, fontSize = 10.sp, fontWeight = FontWeight.Medium),
+                    )
+                }
             }
         }
     }
