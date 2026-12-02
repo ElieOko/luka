@@ -19,33 +19,55 @@ const emit = defineEmits<{
 }>()
 
 const W = 680
-const H = computed(() => (props.expanded ? 420 : 240))
-const CX = W / 2
-const CY = computed(() => H.value * 0.47)
+const H = computed(() => (props.expanded ? 340 : 260))
+
+const layout = computed(() => SHAPES[props.shape])
 
 const time = ref(0)
+const display = ref<{ x: number; y: number }[]>([])
+
 let raf = 0
 function tick(ts: number) {
   time.value = ts / 1000
+  const n = props.people.length
+  if (!n) {
+    raf = requestAnimationFrame(tick)
+    return
+  }
+  const targets = props.people.map((_, i) => layout.value.position(i, n, W, H.value, time.value))
+  if (display.value.length !== n) {
+    display.value = targets.map((t) => ({ ...t }))
+  } else {
+    display.value = display.value.map((p, i) => ({
+      x: p.x + (targets[i]!.x - p.x) * 0.14,
+      y: p.y + (targets[i]!.y - p.y) * 0.14,
+    }))
+  }
   raf = requestAnimationFrame(tick)
 }
+
 onMounted(() => {
   raf = requestAnimationFrame(tick)
 })
 onUnmounted(() => cancelAnimationFrame(raf))
 
-const layout = computed(() => SHAPES[props.shape])
+watch(
+  () => [props.shape, props.people.length],
+  () => {
+    display.value = []
+  },
+)
 
-const points = computed(() => {
-  const n = props.people.length
-  if (!n) return []
-  const base = props.people.map((_, i) => layout.value.position(i, n, W, H.value, time.value))
-  return base.map((p, i) => ({
+const hubY = computed(() => H.value * 0.47)
+const CX = W / 2
+
+const points = computed(() =>
+  display.value.map((p, i) => ({
     person: props.people[i]!,
     x: p.x,
     y: p.y,
-  }))
-})
+  })),
+)
 
 const pairs = computed(() => {
   const out: { i: number; j: number }[] = []
@@ -81,8 +103,7 @@ function onSvgClick(ev: MouseEvent) {
     if (!props.relations.has(key) && !props.recommended.has(key)) return false
     const a = points.value[i]!
     const b = points.value[j]!
-    const d = distToSegment(loc.x, loc.y, a.x, a.y, b.x, b.y)
-    if (d < 14) {
+    if (distToSegment(loc.x, loc.y, a.x, a.y, b.x, b.y) < 14) {
       emit('toggle', key)
       return true
     }
@@ -95,24 +116,15 @@ function distToSegment(px: number, py: number, ax: number, ay: number, bx: numbe
   const aby = by - ay
   const len2 = abx * abx + aby * aby
   const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / len2))
-  const x = ax + t * abx
-  const y = ay + t * aby
-  return Math.hypot(px - x, py - y)
+  return Math.hypot(px - ax - t * abx, py - ay - t * aby)
 }
-
-watch(
-  () => props.shape,
-  () => {
-    /* reactive positions follow time */
-  },
-)
 </script>
 
 <template>
   <svg
     class="net"
-    :viewBox="`0 0 ${W} ${H}`"
     :class="{ expanded: !!expanded }"
+    :viewBox="`0 0 ${W} ${H}`"
     role="img"
     aria-label="Réseau des profils de la chaîne"
     @click="onSvgClick"
@@ -122,13 +134,13 @@ watch(
         v-for="(p, idx) in points"
         :key="`hub-${idx}`"
         :x1="CX"
-        :y1="CY"
+        :y1="hubY"
         :x2="p.x"
         :y2="p.y"
         class="hub"
       />
-      <circle :cx="CX" :cy="CY" r="24" class="hub-core" />
-      <text :x="CX" :y="CY - 6" class="hub-label">Activité</text>
+      <circle :cx="CX" :cy="hubY" r="24" class="hub-core" />
+      <text :x="CX" :y="hubY + 4" class="hub-label">Activité</text>
     </template>
 
     <line
@@ -144,15 +156,8 @@ watch(
 
     <g v-for="p in points" :key="p.person.id" class="node" :class="{ sel: p.person.id === selectedId }">
       <circle :cx="p.x" :cy="p.y" r="26" />
-      <text :x="p.x" :y="p.y - 6" class="ini">{{ initials(p.person.name) }}</text>
-      <text
-        v-if="p.person.id === selectedId && roles[p.person.id]"
-        :x="p.x"
-        :y="p.y + 36"
-        class="role"
-      >
-        {{ roles[p.person.id] }}
-      </text>
+      <text :x="p.x" :y="p.y + 5" class="ini">{{ initials(p.person.name) }}</text>
+      <text :x="p.x" :y="p.y + 44" class="role">{{ roles[p.person.id] ?? '' }}</text>
     </g>
   </svg>
 </template>
@@ -161,12 +166,12 @@ watch(
 .net {
   width: 100%;
   display: block;
-  background: #fff;
+  background: transparent;
   cursor: pointer;
   min-height: 200px;
 }
 .net.expanded {
-  min-height: 320px;
+  min-height: 280px;
 }
 .hub {
   stroke: var(--k-bright);
@@ -200,6 +205,7 @@ watch(
   fill: var(--k-blush);
   stroke: var(--k-deep);
   stroke-width: 2;
+  transition: fill 0.2s ease;
 }
 .node.sel circle {
   fill: var(--k-deep);
@@ -207,7 +213,7 @@ watch(
 }
 .ini {
   fill: var(--k-ink);
-  font: 500 13px system-ui, sans-serif;
+  font: 600 13px system-ui, sans-serif;
   text-anchor: middle;
 }
 .node.sel .ini {
@@ -215,7 +221,7 @@ watch(
 }
 .role {
   fill: var(--k-ink-soft);
-  font: 400 11px system-ui, sans-serif;
+  font: 500 11px system-ui, sans-serif;
   text-anchor: middle;
 }
 </style>

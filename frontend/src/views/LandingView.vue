@@ -3,27 +3,24 @@ import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import MarketingNav from '@/components/layout/MarketingNav.vue'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
+import NetworkFormsShowcase from '@/components/marketing/NetworkFormsShowcase.vue'
 import NetworkShowcaseCard from '@/components/marketing/NetworkShowcaseCard.vue'
+import LukaIcon from '@/components/ui/LukaIcon.vue'
 import { PAID_PLANS, STARTER_PLAN } from '@/data/plans'
-import { initials, networkClusters, showcaseNodes } from '@/data/networkShowcase'
+import { networkClusters, showcaseNodes } from '@/data/networkShowcase'
 
 const router = useRouter()
 const search = ref('')
-
-const showcase = showcaseNodes(9)
+const showcase = showcaseNodes(6)
 const clusters = networkClusters()
 
-const quickLinks = [
-  { icon: '⛏️', label: 'Source', hint: 'Matières & mines' },
-  { icon: '🔧', label: 'Savoir-faire', hint: 'Ateliers & tech' },
-  { icon: '🚚', label: 'Flux', hint: 'Logistique RDC' },
-  { icon: '📣', label: 'Marché', hint: 'Diaspora & export' },
-  { icon: '⚖️', label: 'Garde', hint: 'Finance & droit' },
-  { icon: '🎓', label: 'Orientation', hint: 'Apprenants MIT' },
-  { icon: '📊', label: 'Radar', hint: 'Offres Casanayo' },
-  { icon: '🥚', label: 'Chaîne', hint: 'Œuf & maillons' },
-  { icon: '🌍', label: 'Diaspora', hint: 'Ponts internationaux' },
-  { icon: '📱', label: 'Mobile', hint: 'Gestes quotidiens' },
+const pillars = [
+  { icon: 'mdi:briefcase-search-outline', label: 'Emploi', hint: 'Radar Casanayo' },
+  { icon: 'mdi:school-outline', label: 'Orientation', hint: 'News & filières' },
+  { icon: 'mdi:circle-multiple-outline', label: 'Chaîne', hint: 'Œuf · 60 %' },
+  { icon: 'mdi:graph-outline', label: 'Réseaux', hint: 'Formes & liens' },
+  { icon: 'mdi:earth-africa', label: 'Diaspora', hint: 'Ponts actifs' },
+  { icon: 'mdi:shield-check-outline', label: 'Confiance', hint: 'SMS · partage' },
 ]
 
 function onSearch(q: string) {
@@ -36,138 +33,88 @@ function onSearch(q: string) {
     <MarketingNav />
     <main>
       <section class="hero">
+        <div class="hero-bg" aria-hidden="true" />
         <div class="hero-inner">
-          <p class="kicker">République démocratique du Congo · diaspora</p>
-          <h1>Votre emploi, votre orientation et vos chaînes de valeur — au même endroit.</h1>
-          <p class="lead">
-            Comme un portail institutionnel moderne : un radar d’offres, des œufs qui éclosent à 60 % de profil, et des
-            réseaux de personnes complémentaires (initiales sur le graphe, fiches après connexion).
-          </p>
-          <form class="hero-search" @submit.prevent="onSearch(search)">
-            <input v-model="search" type="search" placeholder="Rechercher un réseau, un métier, une ville…" />
-            <button type="submit">Rechercher</button>
-          </form>
-          <div class="hero-cta">
-            <RouterLink class="primary" to="/auth?signup=1">Créer un compte</RouterLink>
-            <RouterLink class="ghost" to="/auth">Se connecter</RouterLink>
-            <RouterLink class="link" to="/reseaux">Explorer les réseaux démo →</RouterLink>
+          <div class="hero-copy">
+            <p class="kicker">Luka · RDC &amp; diaspora</p>
+            <h1>Emploi, orientation et chaînes de valeur — dans une interface nette.</h1>
+            <p class="lead">
+              Offres filtrées par métier et ville. Profils qui éclosent à 60&nbsp;%. Réseaux en cercle, chaîne, étoile,
+              grappe ou vague — comme dans l’app, directement sur l’accueil.
+            </p>
+            <form class="hero-search" @submit.prevent="onSearch(search)">
+              <LukaIcon icon="mdi:magnify" :size="20" />
+              <input v-model="search" type="search" placeholder="Chercher un réseau, un métier, une ville…" />
+              <button type="submit">Rechercher</button>
+            </form>
+            <div class="hero-cta">
+              <RouterLink class="primary" to="/auth?signup=1">Créer un compte</RouterLink>
+              <RouterLink class="ghost" to="/auth">Connexion</RouterLink>
+            </div>
+          </div>
+          <div class="hero-graph">
+            <NetworkFormsShowcase />
           </div>
         </div>
       </section>
 
-      <div class="tricolor" aria-hidden="true" />
-
-      <section class="quick inner">
-        <div class="quick-grid">
-          <RouterLink v-for="item in quickLinks" :key="item.label" class="quick-card" to="/reseaux">
-            <span class="ico">{{ item.icon }}</span>
-            <strong>{{ item.label }}</strong>
-            <small>{{ item.hint }}</small>
-          </RouterLink>
-        </div>
+      <section class="pillars inner">
+        <RouterLink v-for="p in pillars" :key="p.label" class="pillar" to="/reseaux">
+          <LukaIcon :icon="p.icon" :size="26" />
+          <div>
+            <strong>{{ p.label }}</strong>
+            <small>{{ p.hint }}</small>
+          </div>
+        </RouterLink>
       </section>
 
-      <section id="reseaux" class="inner networks">
+      <section id="reseaux" class="inner catalog">
         <header class="sec-head">
           <div>
-            <p class="kicker dark">Exemples de réseaux</p>
-            <h2>Réseaux les plus actifs</h2>
-            <p>Profils démo issus de la chaîne Luka — clique « Voir le maillon » pour agrandir sans quitter la page.</p>
+            <p class="kicker dark">Annuaire démo</p>
+            <h2>Profils sur la chaîne</h2>
+            <p>Cartes extensibles — initiales sur le graphe, détail au clic.</p>
           </div>
-          <RouterLink to="/reseaux">Tout l’annuaire →</RouterLink>
+          <RouterLink to="/reseaux" class="more">Tout voir <LukaIcon icon="mdi:arrow-right" :size="18" /></RouterLink>
         </header>
         <div class="showcase">
           <NetworkShowcaseCard v-for="node in showcase" :key="node.id" :node="node" />
         </div>
       </section>
 
-      <section class="cluster-band">
-        <div class="inner">
-          <h2>Chaînes types</h2>
-          <p class="sub">Quatre maillons publics pour comprendre comment une chaîne se construit.</p>
-          <div class="cluster-grid">
-            <article v-for="c in clusters" :key="c.id">
-              <span class="tag">{{ c.tag }}</span>
-              <h3>{{ c.title }}</h3>
-              <p>{{ c.description }}</p>
-              <div class="inis">
-                <span v-for="m in c.members" :key="m.id">{{ initials(m.displayName) }}</span>
-              </div>
-            </article>
-          </div>
+      <section class="banner-mid">
+        <div class="banner-bg" aria-hidden="true" />
+        <div class="inner banner-copy">
+          <h2>Des chaînes types pour chaque écosystème</h2>
+          <p>Minière, métropole, diaspora, agriculture — exemples avant vos propres chaînes publiques ou privées.</p>
         </div>
       </section>
 
-      <section class="stats">
-        <div class="inner row">
-          <p><strong>60 %</strong> de profil pour éclore</p>
-          <p><strong>RDC</strong> — villes et marché réel</p>
-          <p><strong>Diaspora</strong> — Bruxelles, Paris, JHB</p>
-          <p><strong>SMS</strong> — sans mot de passe</p>
+      <section class="inner clusters">
+        <div class="cluster-grid">
+          <article v-for="c in clusters" :key="c.id">
+            <span class="tag">{{ c.tag }}</span>
+            <h3>{{ c.title }}</h3>
+            <p>{{ c.description }}</p>
+            <RouterLink to="/reseaux">Explorer</RouterLink>
+          </article>
         </div>
       </section>
 
       <section id="mission" class="mission inner">
         <header class="sec wide">
-          <p class="kicker dark">Ce que Luka veut atteindre</p>
-          <h2>Plus qu’un agrégateur d’offres : emploi, orientation, chaîne humaine.</h2>
-          <p>
-            Luka lit Casanayo, oriente les apprenants, et relie les savoir-faire — Kinshasa, Lubumbashi, Goma, et les
-            ponts diaspora.
-          </p>
+          <p class="kicker dark">Mission</p>
+          <h2>Plateforme d’emploi et d’orientation, pas seulement une liste d’annonces.</h2>
         </header>
         <div class="mission-grid">
-          <article>
-            <h3>Emploi lisible</h3>
-            <p>Un métier, une ville, un radar. Les professionnels voient contrats et tendances sans perdre de temps.</p>
-          </article>
-          <article>
-            <h3>Orientation</h3>
-            <p>News MIT, personas, conseils hebdomadaires — « qu’est-ce que je peux devenir ? » avant « où postuler ? ».</p>
-          </article>
-          <article>
-            <h3>Chaîne de valeur</h3>
-            <p>Œuf, maillons, réseau multi-formes. Initiales sur le graphe ; contacts selon votre zone.</p>
-          </article>
-          <article>
-            <h3>Diaspora ↔ terrain</h3>
-            <p>Logiciel, marketing, droit exportés vers les sources et flux congolais.</p>
-          </article>
-          <article>
-            <h3>Confiance</h3>
-            <p>SMS, profil certifiable, partage champ par champ — pas un flux brut de données.</p>
-          </article>
-          <article>
-            <h3>Mobile + web</h3>
-            <p>Mobile pour le geste ; web pour l’annuaire, la lecture et les chaînes plein cadre.</p>
-          </article>
+          <article><LukaIcon icon="mdi:table" /><h3>Radar</h3><p>Offres et tendances par métier.</p></article>
+          <article><LukaIcon icon="mdi:compass-outline" /><h3>Orientation</h3><p>Conseils et filières pour apprenants.</p></article>
+          <article><LukaIcon icon="mdi:vector-link" /><h3>Chaîne</h3><p>Maillons, œuf, relations entre pairs.</p></article>
         </div>
-      </section>
-
-      <section id="offres" class="band inner">
-        <header class="sec">
-          <p class="kicker dark">Produit</p>
-          <h2>Deux vues. Un même rouge.</h2>
-          <p>Radar des ouvertures · Chaîne des personnes qui complètent la valeur.</p>
-        </header>
-        <div class="grid3">
-          <article><h3>Radar</h3><p>Offres, tendances, analyses — une plateforme de marché.</p></article>
-          <article><h3>Chaîne</h3><p>Œufs et maillons : à 60 %, compétences visibles et réseau activé.</p></article>
-          <article><h3>RDC + diaspora</h3><p>Le pays d’abord, puis ceux qui construisent depuis l’étranger.</p></article>
-        </div>
-      </section>
-
-      <section id="fonctionnement" class="inner steps">
-        <header class="sec"><h2>Comment ça marche</h2><p>Trois gestes, même logique que l’app.</p></header>
-        <ol>
-          <li><strong>Compte SMS</strong><span>Numéro congolais ou diaspora.</span></li>
-          <li><strong>Métier et ville</strong><span>Préférences synchronisées avec l’API.</span></li>
-          <li><strong>Radar ou chaîne</strong><span>Offres d’un côté, réseaux de l’autre.</span></li>
-        </ol>
       </section>
 
       <section id="tarifs" class="inner pricing">
-        <header class="sec"><h2>Tarifs</h2><p>Gratuit pour commencer · Étudiant 3&nbsp;$ · Pro 5&nbsp;$.</p></header>
+        <header class="sec"><h2>Tarifs</h2></header>
         <div class="plans">
           <article>
             <h3>{{ STARTER_PLAN.name }}</h3>
@@ -185,9 +132,10 @@ function onSearch(q: string) {
       </section>
 
       <section class="cta-band">
-        <div class="inner">
-          <h2>Entre dans la chaîne.</h2>
-          <p>Crée un compte, choisis un métier — le radar puis les réseaux s’ouvrent.</p>
+        <div class="cta-bg" aria-hidden="true" />
+        <div class="inner cta-inner">
+          <h2>Rejoignez un maillon.</h2>
+          <p>Compte SMS, profil, puis Radar ou Chaîne dans l’espace connecté.</p>
           <RouterLink class="primary" to="/auth?signup=1">Créer un compte</RouterLink>
         </div>
       </section>
@@ -199,59 +147,72 @@ function onSearch(q: string) {
 <style scoped>
 .site {
   background: var(--canvas);
-  overflow-x: clip;
 }
 .hero {
-  background: linear-gradient(165deg, var(--luka-red) 0%, var(--luka-red-deep) 42%, var(--luka-wine) 100%);
+  position: relative;
   color: #fff;
-  padding: 40px 28px 64px;
+  padding: 48px 0 72px;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(115deg, rgba(61, 10, 18, 0.94) 0%, rgba(157, 16, 32, 0.82) 48%, rgba(227, 27, 35, 0.45) 100%),
+    url('/images/onboarding_kinshasa_1.jpg') center / cover no-repeat;
 }
 .hero-inner {
-  max-width: 720px;
+  position: relative;
+  z-index: 1;
+  max-width: 1240px;
   margin: 0 auto;
-  text-align: center;
+  padding: 0 28px;
+  display: grid;
+  grid-template-columns: minmax(280px, 0.95fr) minmax(320px, 1.05fr);
+  gap: 40px;
+  align-items: start;
 }
 .kicker {
-  color: rgba(255, 255, 255, 0.75);
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   font-size: 11px;
-  margin: 0 0 14px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  margin: 0 0 12px;
 }
 .kicker.dark {
   color: var(--luka-red);
 }
 h1 {
-  font-size: clamp(30px, 4.5vw, 48px);
-  line-height: 1.08;
-  letter-spacing: -0.04em;
-  margin: 0 0 16px;
+  margin: 0 0 14px;
+  font-size: clamp(32px, 3.8vw, 46px);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
   font-weight: 800;
 }
 .lead {
-  font-size: 17px;
-  color: rgba(255, 255, 255, 0.82);
+  margin: 0 0 22px;
+  font-size: 16px;
   line-height: 1.55;
-  margin: 0 auto 28px;
-  max-width: 52ch;
+  color: rgba(255, 255, 255, 0.86);
+  max-width: 48ch;
 }
 .hero-search {
   display: flex;
-  max-width: 560px;
-  margin: 0 auto 20px;
+  align-items: center;
+  gap: 8px;
+  max-width: 480px;
   background: #fff;
   border-radius: 999px;
-  padding: 6px;
-  gap: 6px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  padding: 6px 6px 6px 16px;
+  color: var(--luka-ink);
+  margin-bottom: 18px;
 }
 .hero-search input {
   flex: 1;
   border: 0;
-  padding: 14px 18px;
-  border-radius: 999px;
   font-size: 15px;
+  min-width: 0;
 }
 .hero-search button {
   border: 0;
@@ -259,125 +220,127 @@ h1 {
   color: #fff;
   font-weight: 800;
   border-radius: 999px;
-  padding: 0 22px;
+  padding: 12px 20px;
   cursor: pointer;
 }
 .hero-cta {
   display: flex;
+  gap: 10px;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  align-items: center;
 }
-.primary,
-.ghost,
-.link {
-  text-decoration: none;
-  height: 46px;
-  padding: 0 20px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  font-weight: 700;
-  font-size: 14px;
-}
-.hero .primary {
+.hero-cta .primary {
   background: #fff;
   color: var(--luka-red-deep);
-}
-.hero .ghost {
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  color: #fff;
-}
-.link {
-  color: rgba(255, 255, 255, 0.88);
-  height: auto;
-  padding: 8px;
-}
-.tricolor {
-  height: 5px;
-  background: linear-gradient(90deg, #f7d618 0 33%, #007fff 33% 66%, var(--luka-red) 66% 100%);
-}
-.quick {
-  padding: 32px 28px 8px;
-  margin-top: -24px;
-  position: relative;
-  z-index: 2;
-}
-.quick-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 12px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 20px;
-  box-shadow: var(--shadow);
-}
-.quick-card {
   text-decoration: none;
-  color: inherit;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 14px 10px;
-  display: grid;
-  gap: 4px;
-  justify-items: center;
-  text-align: center;
-  transition: border-color 0.2s var(--ease);
+  font-weight: 700;
+  padding: 12px 20px;
+  border-radius: 999px;
 }
-.quick-card:hover {
-  border-color: var(--luka-red);
+.hero-cta .ghost {
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  padding: 11px 18px;
+  border-radius: 999px;
 }
-.ico {
-  font-size: 22px;
-}
-.quick-card small {
-  font-size: 11px;
-  color: var(--luka-muted);
+.hero-graph :deep(.showcase-panel) {
+  border: none;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.35);
 }
 .inner {
   max-width: var(--content);
   margin: 0 auto;
   padding: 56px 28px;
 }
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin-top: -36px;
+  position: relative;
+  z-index: 2;
+}
+.pillar {
+  text-decoration: none;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: border-color 0.2s;
+}
+.pillar:hover {
+  border-color: var(--luka-red);
+}
+.pillar strong {
+  font-size: 14px;
+}
+.pillar small {
+  font-size: 11px;
+  color: var(--luka-muted);
+}
 .sec-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 20px;
-  margin-bottom: 28px;
+  gap: 16px;
+  margin-bottom: 24px;
 }
-.sec-head a {
+.sec-head h2 {
+  margin: 0 0 6px;
+  font-size: 30px;
+  letter-spacing: -0.03em;
+}
+.sec-head p {
+  margin: 0;
+  color: var(--luka-muted);
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--luka-red);
   font-weight: 700;
   text-decoration: none;
-  white-space: nowrap;
-}
-h2 {
-  font-size: 32px;
-  letter-spacing: -0.03em;
-  margin: 0 0 8px;
-}
-.sec-head p,
-.sec p {
-  color: var(--luka-muted);
-  margin: 0;
-  line-height: 1.5;
 }
 .showcase {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
 }
-.cluster-band {
-  background: #fff;
-  border-block: 1px solid var(--line);
-  padding: 48px 0;
+.banner-mid {
+  position: relative;
+  padding: 72px 0;
+  overflow: hidden;
 }
-.sub {
-  color: var(--luka-muted);
-  margin: 0 0 24px;
+.banner-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(28, 17, 19, 0.88), rgba(157, 16, 32, 0.75)),
+    url('/images/hero_career.jpg') center / cover no-repeat;
+  display: block;
+}
+.banner-copy {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+}
+.banner-copy h2 {
+  margin: 0 0 10px;
+  font-size: 28px;
+}
+.banner-copy p {
+  margin: 0;
+  max-width: 52ch;
+  color: rgba(255, 255, 255, 0.8);
 }
 .cluster-grid {
   display: grid;
@@ -388,6 +351,7 @@ h2 {
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 22px;
+  background: #fff;
 }
 .tag {
   font-size: 11px;
@@ -395,94 +359,38 @@ h2 {
   color: var(--luka-red);
   text-transform: uppercase;
 }
-.inis {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-.inis span {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--luka-mist);
-  border: 2px solid var(--luka-red);
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--luka-red-deep);
-}
-.stats {
-  border-block: 1px solid var(--line);
-  background: var(--canvas);
-}
-.row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-.row p {
-  margin: 0;
-  color: var(--luka-muted);
-  font-size: 14px;
+.cluster-grid a {
+  color: var(--luka-red);
+  font-weight: 700;
+  text-decoration: none;
 }
 .mission-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin-top: 28px;
-}
-.mission-grid article {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 22px;
-  background: #fff;
-  box-shadow: var(--shadow);
-}
-.band {
-  background: var(--canvas);
-}
-.grid3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
   margin-top: 24px;
 }
-.grid3 article {
-  padding: 24px;
+.mission-grid article {
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 16px;
+  padding: 22px;
   background: #fff;
-}
-.steps ol {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  padding: 0;
-  margin: 24px 0 0;
-  list-style: none;
-  counter-reset: step;
-}
-.steps li {
-  border: 1px solid var(--line);
-  background: #fff;
-  border-radius: var(--radius);
-  padding: 24px;
-  counter-increment: step;
   display: grid;
   gap: 8px;
 }
-.steps li::before {
-  content: counter(step);
-  color: var(--luka-red);
-  font-weight: 800;
+.mission-grid h3 {
+  margin: 0;
+}
+.mission-grid p {
+  margin: 0;
+  color: var(--luka-muted);
+  font-size: 14px;
 }
 .plans {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
-  margin-top: 24px;
+  margin-top: 20px;
 }
 .plans article {
   background: #fff;
@@ -493,63 +401,54 @@ h2 {
 }
 .plans .hi {
   border-color: var(--luka-red);
-  background: #fff8f8;
-}
-.plans .tag {
-  position: absolute;
-  top: 16px;
-  right: 16px;
 }
 .price {
   font-size: 28px;
   font-weight: 800;
-  margin: 8px 0 16px;
-}
-.plans ul {
-  padding: 0;
-  margin: 0 0 18px;
-  list-style: none;
-  color: var(--luka-muted);
-  display: grid;
-  gap: 8px;
-}
-.plans a {
-  color: var(--luka-red);
-  font-weight: 700;
-  text-decoration: none;
 }
 .cta-band {
-  background: var(--luka-wine);
+  position: relative;
+  overflow: hidden;
+}
+.cta-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(160deg, var(--luka-wine), var(--luka-red-deep)),
+    url('/images/onboarding_kinshasa_3.jpg') center / cover no-repeat;
+  opacity: 1;
+}
+.cta-inner {
+  position: relative;
+  z-index: 1;
   color: #fff;
+  padding: 64px 28px;
 }
-.cta-band .inner {
-  display: grid;
-  gap: 10px;
-  justify-items: start;
+.cta-inner p {
+  margin: 0 0 16px;
+  color: rgba(255, 255, 255, 0.78);
 }
-.cta-band p {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.72);
+.cta-inner .primary {
+  display: inline-flex;
+  padding: 12px 22px;
+  background: #fff;
+  color: var(--luka-red-deep);
+  border-radius: 999px;
+  font-weight: 800;
+  text-decoration: none;
 }
-.cta-band .primary {
-  background: var(--luka-red);
-  color: #fff;
-  margin-top: 8px;
-}
-@media (max-width: 960px) {
-  .quick-grid,
-  .showcase,
-  .cluster-grid,
-  .mission-grid,
-  .grid3,
-  .steps ol,
-  .plans,
-  .row {
+@media (max-width: 1040px) {
+  .hero-inner {
     grid-template-columns: 1fr;
   }
-  .sec-head {
-    flex-direction: column;
-    align-items: flex-start;
+  .pillars {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .showcase,
+  .mission-grid,
+  .plans,
+  .cluster-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

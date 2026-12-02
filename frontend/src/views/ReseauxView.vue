@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import MarketingNav from '@/components/layout/MarketingNav.vue'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
 import NetworkShowcaseCard from '@/components/marketing/NetworkShowcaseCard.vue'
+import NetworkFormsShowcase from '@/components/marketing/NetworkFormsShowcase.vue'
 import { initials, networkClusters, nodesByRole, roleLabel, showcaseNodes } from '@/data/networkShowcase'
 import type { ChainRole } from '@/domain/valueChain'
 
@@ -37,7 +38,8 @@ const clusters = computed(() => networkClusters())
   <div class="site">
     <MarketingNav solid show-search @search="(v) => (q = v)" />
     <header class="hero">
-      <div class="inner">
+      <div class="hero-bg" aria-hidden="true" />
+      <div class="inner hero-content">
         <p class="kicker">Annuaire · chaînes de valeur</p>
         <h1>Réseaux et maillons exemplaires</h1>
         <p class="lead">
@@ -50,6 +52,10 @@ const clusters = computed(() => networkClusters())
         </div>
       </div>
     </header>
+
+    <section class="inner demo">
+      <NetworkFormsShowcase />
+    </section>
 
     <section class="stats inner">
       <article>
@@ -117,12 +123,25 @@ const clusters = computed(() => networkClusters())
 .site {
   background: var(--canvas);
 }
+.demo {
+  padding-top: 24px;
+}
 .hero {
-  background: linear-gradient(160deg, var(--luka-red-deep) 0%, var(--luka-wine) 55%, #1a0508 100%);
   color: #fff;
   padding: 48px 0 56px;
   position: relative;
   overflow: hidden;
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(160deg, rgba(61, 10, 18, 0.92), rgba(157, 16, 32, 0.78)),
+    url('/images/onboarding_kinshasa_2.jpg') center / cover no-repeat;
+}
+.hero-content {
+  position: relative;
+  z-index: 1;
 }
 .hero::after {
   content: '';
