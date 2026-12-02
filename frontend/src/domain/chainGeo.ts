@@ -30,23 +30,3 @@ export function projectNorm(lat: number, lng: number): { x: number; y: number } 
   const y = 1 - (clampedLat - CHAIN_BOUNDS.minLat) / (CHAIN_BOUNDS.maxLat - CHAIN_BOUNDS.minLat)
   return { x, y }
 }
-
-export function osmTileUrls(): string[] {
-  const tiles: string[] = []
-  for (let x = 33; x <= 35; x++) {
-    for (let y = 30; y <= 32; y++) {
-      tiles.push(`https://tile.openstreetmap.org/6/${x}/${y}.png`)
-    }
-  }
-  return tiles
-}
-
-export function latLngToVector3(lat: number, lng: number, radius = 1.25) {
-  const phi = (90 - lat) * (Math.PI / 180)
-  const theta = (lng + 180) * (Math.PI / 180)
-  return {
-    x: -radius * Math.sin(phi) * Math.cos(theta),
-    y: radius * Math.cos(phi),
-    z: radius * Math.sin(phi) * Math.sin(theta),
-  }
-}
