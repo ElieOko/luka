@@ -14,7 +14,7 @@ import LukaLogo from '@/components/brand/LukaLogo.vue'
         <strong>Produit</strong>
         <a href="/#mission">Mission</a>
         <a href="/#offres">Produit</a>
-        <a href="/#chaine">Chaîne</a>
+        <RouterLink to="/reseaux">Réseaux</RouterLink>
         <a href="/#tarifs">Tarifs</a>
       </nav>
       <nav>

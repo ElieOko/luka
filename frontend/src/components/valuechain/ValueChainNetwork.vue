@@ -112,7 +112,7 @@ watch(
   <svg
     class="net"
     :viewBox="`0 0 ${W} ${H}`"
-    :class="{ expanded }"
+    :class="{ expanded: !!expanded }"
     role="img"
     aria-label="Réseau des profils de la chaîne"
     @click="onSvgClick"
