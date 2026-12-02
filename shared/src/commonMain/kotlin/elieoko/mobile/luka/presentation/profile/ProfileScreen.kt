@@ -47,6 +47,7 @@ import elieoko.mobile.luka.domain.model.AccountKind
 import elieoko.mobile.luka.domain.model.CongoCatalog
 import elieoko.mobile.luka.domain.model.LukaEntitlements
 import elieoko.mobile.luka.domain.model.LukaPlans
+import elieoko.mobile.luka.domain.model.ProfileCompleteness
 import elieoko.mobile.luka.presentation.components.LukaBottomNavHeight
 import elieoko.mobile.luka.presentation.components.PageBackdrop
 import elieoko.mobile.luka.presentation.components.PageBackdropTone
@@ -221,27 +222,21 @@ fun ProfileScreen(
             }
             item {
                 val learner = profile?.isLearner == true
-                val checks = buildList {
-                    add(!profile?.displayName.isNullOrBlank())
-                    add(!profile?.cityName.isNullOrBlank())
-                    add(profile?.profession != null || profile?.tradeTitle?.isNotBlank() == true)
-                    add(profile?.email?.contains("@") == true)
-                    if (!learner) add(profile?.cvFileName?.isNotBlank() == true)
-                }
-                val completeness = checks.count { it }
-                val total = checks.size
+                val completeness = ProfileCompleteness.filledCount(profile)
+                val total = ProfileCompleteness.totalCount(profile)
+                val percent = ProfileCompleteness.percent(profile)
                 Surface(shape = RoundedCornerShape(22.dp), color = Color.White) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Profil", color = LukaRed, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                        Text("$completeness / $total éléments remplis", fontWeight = FontWeight.Bold)
+                        Text("$completeness / $total · $percent % — éclosion à ${ProfileCompleteness.HATCH_THRESHOLD} %", fontWeight = FontWeight.Bold)
                         LinearProgressIndicator(
                             progress = { if (total == 0) 0f else completeness / total.toFloat() },
                             modifier = Modifier.fillMaxWidth(),
                             color = LukaRed,
                         )
                         Text(
-                            if (learner) "Nom, ville, métier, e-mail. L’orientation sera plus juste."
-                            else "Nom, ville, métier, e-mail, CV. Plus c’est complet, plus Luka est précis.",
+                            if (learner) "Nom, ville, métier, e-mail. À ${ProfileCompleteness.HATCH_THRESHOLD} %, ton œuf entre dans la chaîne."
+                            else "Nom, ville, métier, e-mail, CV. À ${ProfileCompleteness.HATCH_THRESHOLD} %, ton œuf peut éclore.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodyMedium,
                         )

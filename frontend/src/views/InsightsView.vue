@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import LockedCard from '@/components/ui/LockedCard.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { proUnlocked } from '@/data/plans'
+import { profilePercent } from '@/domain/profileCompleteness'
 import { useCatalogStore } from '@/stores/catalog'
 import { useSessionStore } from '@/stores/session'
 
@@ -12,17 +13,7 @@ const catalog = useCatalogStore()
 const router = useRouter()
 const profile = computed(() => session.profile)
 const cvOk = computed(() => Boolean(profile.value && proUnlocked(profile.value)))
-const completeness = computed(() => {
-  const p = profile.value
-  const checks = [
-    Boolean(p?.displayName),
-    Boolean(p?.cityName),
-    Boolean(p?.profession || p?.tradeTitle),
-    Boolean(p?.email.includes('@')),
-    Boolean(p?.cvFileName),
-  ]
-  return checks.filter(Boolean).length / checks.length
-})
+const completeness = computed(() => profilePercent(profile.value) / 100)
 </script>
 
 <template>

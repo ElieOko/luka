@@ -8,12 +8,12 @@ import LukaLogo from '@/components/brand/LukaLogo.vue'
     <div class="inner">
       <div>
         <LukaLogo :height="28" />
-        <p>L’emploi et l’orientation en République démocratique du Congo — conçu comme une plateforme web.</p>
+        <p>Emploi, orientation et mise en relation en RDC — ouvert aussi à la diaspora qui complète la chaîne.</p>
       </div>
       <nav>
         <strong>Produit</strong>
-        <a href="/#offres">Offres</a>
-        <a href="/#fonctionnement">Fonctionnement</a>
+        <a href="/#offres">Produit</a>
+        <a href="/#chaine">Chaîne</a>
         <a href="/#tarifs">Tarifs</a>
       </nav>
       <nav>
