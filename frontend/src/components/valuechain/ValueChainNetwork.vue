@@ -10,6 +10,7 @@ const props = defineProps<{
   recommended: Set<string>
   shape: ShapeKey
   selectedId?: string | null
+  expanded?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -18,9 +19,9 @@ const emit = defineEmits<{
 }>()
 
 const W = 680
-const H = 340
+const H = computed(() => (props.expanded ? 420 : 240))
 const CX = W / 2
-const CY = H * 0.47
+const CY = computed(() => H.value * 0.47)
 
 const time = ref(0)
 let raf = 0
@@ -38,7 +39,7 @@ const layout = computed(() => SHAPES[props.shape])
 const points = computed(() => {
   const n = props.people.length
   if (!n) return []
-  const base = props.people.map((_, i) => layout.value.position(i, n, W, H, time.value))
+  const base = props.people.map((_, i) => layout.value.position(i, n, W, H.value, time.value))
   return base.map((p, i) => ({
     person: props.people[i]!,
     x: p.x,
@@ -111,6 +112,7 @@ watch(
   <svg
     class="net"
     :viewBox="`0 0 ${W} ${H}`"
+    :class="{ expanded }"
     role="img"
     aria-label="Réseau des profils de la chaîne"
     @click="onSvgClick"
@@ -142,9 +144,15 @@ watch(
 
     <g v-for="p in points" :key="p.person.id" class="node" :class="{ sel: p.person.id === selectedId }">
       <circle :cx="p.x" :cy="p.y" r="26" />
-      <text :x="p.x" :y="p.y - 8" class="ini">{{ initials(p.person.name) }}</text>
-      <text :x="p.x" :y="p.y + 36" class="name">{{ p.person.name }}</text>
-      <text v-if="roles[p.person.id]" :x="p.x" :y="p.y + 52" class="role">{{ roles[p.person.id] }}</text>
+      <text :x="p.x" :y="p.y - 6" class="ini">{{ initials(p.person.name) }}</text>
+      <text
+        v-if="p.person.id === selectedId && roles[p.person.id]"
+        :x="p.x"
+        :y="p.y + 36"
+        class="role"
+      >
+        {{ roles[p.person.id] }}
+      </text>
     </g>
   </svg>
 </template>
@@ -153,10 +161,12 @@ watch(
 .net {
   width: 100%;
   display: block;
-  background: var(--k-blush);
-  border-radius: 16px;
-  border: 1px solid var(--k-rose);
+  background: #fff;
   cursor: pointer;
+  min-height: 200px;
+}
+.net.expanded {
+  min-height: 320px;
 }
 .hub {
   stroke: var(--k-bright);
@@ -202,11 +212,6 @@ watch(
 }
 .node.sel .ini {
   fill: #fff;
-}
-.name {
-  fill: var(--k-ink);
-  font: 500 13px system-ui, sans-serif;
-  text-anchor: middle;
 }
 .role {
   fill: var(--k-ink-soft);

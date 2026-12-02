@@ -34,7 +34,7 @@ fun NetworkNest(
         profile = profile,
         scope = scope,
         onOpenProfile = onOpenProfile,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
     )
 }
 
