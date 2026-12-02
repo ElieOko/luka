@@ -1,5 +1,6 @@
 import { professionById } from '@/data/professions'
 import type { Profession, UserProfile } from '@/domain/models'
+import { cityCoordinates } from '@/domain/chainGeo'
 import { canHatchPercent } from '@/domain/profileCompleteness'
 
 export type ChainRole = 'SOURCE' | 'CRAFT' | 'FLOW' | 'MARKET' | 'STEWARD'
@@ -29,6 +30,8 @@ export interface NetworkNode {
   eggTone: EggTone
   x: number
   y: number
+  latitude: number
+  longitude: number
 }
 
 export interface NetworkMatch {
@@ -175,6 +178,7 @@ function node(
   x: number,
   y: number,
 ): NetworkNode {
+  const { lat, lng } = cityCoordinates(city, diaspora)
   return {
     id,
     displayName,
@@ -189,5 +193,7 @@ function node(
     eggTone,
     x,
     y,
+    latitude: lat,
+    longitude: lng,
   }
 }

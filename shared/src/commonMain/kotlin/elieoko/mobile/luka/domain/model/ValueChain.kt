@@ -26,6 +26,8 @@ data class NetworkNode(
     val eggTone: EggTone,
     val x: Float,
     val y: Float,
+    val latitude: Double,
+    val longitude: Double,
 ) {
     val hatchable: Boolean get() = ProfileCompleteness.canHatch(completenessPercent)
     val firstName: String get() = displayName.substringBefore(" ").ifBlank { displayName }
@@ -133,7 +135,7 @@ object ValueChain {
             .take(3)
 
     fun seed(): List<NetworkNode> = listOf(
-        NetworkNode(
+        networkNode(
             id = "amina",
             displayName = "Amina Kalala",
             city = "Kolwezi",
@@ -148,7 +150,7 @@ object ValueChain {
             x = 0.16f,
             y = 0.22f,
         ),
-        NetworkNode(
+        networkNode(
             id = "patrick",
             displayName = "Patrick Mwamba",
             city = "Kinshasa",
@@ -163,7 +165,7 @@ object ValueChain {
             x = 0.48f,
             y = 0.14f,
         ),
-        NetworkNode(
+        networkNode(
             id = "grace",
             displayName = "Grace Tshibanda",
             city = "Kinshasa",
@@ -178,7 +180,7 @@ object ValueChain {
             x = 0.78f,
             y = 0.26f,
         ),
-        NetworkNode(
+        networkNode(
             id = "jeanluc",
             displayName = "Jean-Luc Nsimba",
             city = "Bruxelles",
@@ -193,7 +195,7 @@ object ValueChain {
             x = 0.28f,
             y = 0.52f,
         ),
-        NetworkNode(
+        networkNode(
             id = "sarah",
             displayName = "Sarah Ilunga",
             city = "Lubumbashi",
@@ -208,7 +210,7 @@ object ValueChain {
             x = 0.62f,
             y = 0.48f,
         ),
-        NetworkNode(
+        networkNode(
             id = "david",
             displayName = "David Kasongo",
             city = "Goma",
@@ -223,7 +225,7 @@ object ValueChain {
             x = 0.12f,
             y = 0.78f,
         ),
-        NetworkNode(
+        networkNode(
             id = "mireille",
             displayName = "Mireille Banza",
             city = "Paris",
@@ -238,7 +240,7 @@ object ValueChain {
             x = 0.46f,
             y = 0.74f,
         ),
-        NetworkNode(
+        networkNode(
             id = "olivier",
             displayName = "Olivier Katanga",
             city = "Kisangani",
@@ -253,7 +255,7 @@ object ValueChain {
             x = 0.82f,
             y = 0.68f,
         ),
-        NetworkNode(
+        networkNode(
             id = "nadia",
             displayName = "Nadia Mbuyi",
             city = "Johannesburg",
@@ -268,7 +270,7 @@ object ValueChain {
             x = 0.70f,
             y = 0.88f,
         ),
-        NetworkNode(
+        networkNode(
             id = "herve",
             displayName = "Hervé Lumbala",
             city = "Matadi",
@@ -284,4 +286,39 @@ object ValueChain {
             y = 0.92f,
         ),
     )
+
+    private fun networkNode(
+        id: String,
+        displayName: String,
+        city: String,
+        placeLabel: String,
+        diaspora: Boolean,
+        profession: Profession,
+        skills: List<String>,
+        knowsHow: String,
+        completenessPercent: Int,
+        chainRole: ChainRole,
+        eggTone: EggTone,
+        x: Float,
+        y: Float,
+    ): NetworkNode {
+        val (lat, lng) = ChainGeo.coordinates(city, diaspora)
+        return NetworkNode(
+            id = id,
+            displayName = displayName,
+            city = city,
+            placeLabel = placeLabel,
+            diaspora = diaspora,
+            profession = profession,
+            skills = skills,
+            knowsHow = knowsHow,
+            completenessPercent = completenessPercent,
+            chainRole = chainRole,
+            eggTone = eggTone,
+            x = x,
+            y = y,
+            latitude = lat,
+            longitude = lng,
+        )
+    }
 }

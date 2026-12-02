@@ -599,6 +599,17 @@ class LukaDomainTest {
     }
 
     @Test
+    fun chainGeoProjectsNodesInsideRdcBounds() {
+        val nodes = elieoko.mobile.luka.domain.model.ValueChain.seed()
+        nodes.filter { !it.diaspora }.forEach { node ->
+            val (nx, ny) = elieoko.mobile.luka.domain.model.ChainGeo.projectNorm(node.latitude, node.longitude)
+            assertTrue(nx in 0f..1f)
+            assertTrue(ny in 0f..1f)
+        }
+        assertEquals(10, nodes.size)
+        assertTrue(elieoko.mobile.luka.domain.model.ChainGeo.osmTileUrls().size >= 9)
+    }
+
     fun valueChainHatchesReadyEggsAndLinksComplementaryRoles() {
         val nodes = elieoko.mobile.luka.domain.model.ValueChain.seed()
         assertEquals(10, nodes.size)

@@ -95,6 +95,66 @@ const previewEggs = seedNetwork()
         </div>
       </section>
 
+      <section id="mission" class="mission">
+        <div class="inner">
+          <header class="sec wide">
+            <p class="kicker">Ce que Luka veut atteindre</p>
+            <h2>Plus qu’un agrégateur d’offres : emploi, orientation, et chaîne humaine.</h2>
+            <p>
+              Luka naît pour la République démocratique du Congo. Il lit le marché du travail avec des données
+              Casanayo, mais il ne s’arrête pas à une liste de postes. Il aide aussi les jeunes et les actifs à se
+              situer, à choisir une filière, et à trouver les bonnes personnes pour compléter une idée — à Kinshasa,
+              à Lubumbashi, à Goma, et depuis la diaspora.
+            </p>
+          </header>
+          <div class="mission-grid">
+            <article>
+              <h3>Emploi lisible</h3>
+              <p>
+                Un métier, une ville, un radar d’ouvertures filtrées. Les professionnels voient les contrats, les
+                entreprises et les tendements par secteur. L’objectif : réduire le temps perdu à chercher « où » et
+                « comment » postuler.
+              </p>
+            </article>
+            <article>
+              <h3>Orientation continuée</h3>
+              <p>
+                Pour les apprenants : news MIT, personas d’orientation, conseils hebdomadaires, lecture longue sur
+                le web. Luka répond à la question « qu’est-ce que je peux devenir ? » avant « où est l’offre ? ».
+              </p>
+            </article>
+            <article>
+              <h3>Chaîne de valeur humaine</h3>
+              <p>
+                Chaque compte est un œuf sur la carte OpenStreetMap. À 60 % de profil, il éclot : compétences visibles,
+                liens vers des maillons complémentaires, score de cohésion, opportunités concrètes.
+              </p>
+            </article>
+            <article>
+              <h3>Diaspora ↔ terrain</h3>
+              <p>
+                Bruxelles, Paris, Johannesburg ne sont pas des exceptions : ce sont des ponts. Luka relie les savoirs
+                exportés (logiciel, marketing, droit) aux sources et flux sur le territoire congolais.
+              </p>
+            </article>
+            <article>
+              <h3>Données &amp; confiance</h3>
+              <p>
+                Authentification SMS, profil certifiable, respect de la vie privée. Les recruteurs et les pairs ne voient
+                que ce que le seuil d’éclosion autorise — pas un flux brut de données personnelles.
+              </p>
+            </article>
+            <article>
+              <h3>Deux interfaces, un compte</h3>
+              <p>
+                L’application mobile pour le geste quotidien ; le web pour la lecture, l’analyse et la projection plein
+                écran (carte, globe 3D, timeline). Même rouge Luka, même logique Radar / Chaîne.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section id="offres" class="band">
         <div class="inner">
           <header class="sec">
@@ -361,6 +421,27 @@ td {
   color: var(--luka-muted);
   font-size: 14px;
 }
+.mission {
+  background: #fff;
+  border-block: 1px solid var(--line);
+}
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 28px;
+}
+.mission-grid article {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+  background: #fff;
+  transform: skewY(-1.2deg);
+  box-shadow: var(--shadow);
+}
+.sec.wide {
+  max-width: 68ch;
+}
 .band {
   background: var(--canvas);
 }
@@ -512,6 +593,7 @@ h2 {
 @media (max-width: 960px) {
   .hero,
   .grid3,
+  .mission-grid,
   .steps ol,
   .plans,
   .row {
