@@ -10,6 +10,7 @@ const router = createRouter({
   },
   routes: [
     { path: '/', name: 'landing', component: () => import('@/views/LandingView.vue'), meta: { public: true } },
+    { path: '/reseaux', name: 'reseaux', component: () => import('@/views/ReseauxView.vue'), meta: { public: true } },
     { path: '/auth', name: 'auth', component: () => import('@/views/AuthView.vue'), meta: { public: true } },
     { path: '/confidentialite', name: 'privacy', component: () => import('@/views/PrivacyView.vue'), meta: { public: true } },
     {
