@@ -126,8 +126,8 @@ const previewEggs = seedNetwork()
             <article>
               <h3>Chaîne de valeur humaine</h3>
               <p>
-                Chaque compte est un œuf sur la carte OpenStreetMap. À 60 % de profil, il éclot : compétences visibles,
-                liens vers des maillons complémentaires, score de cohésion, opportunités concrètes.
+                Chaque compte est un œuf autour des maillons de la chaîne. À 60 % de profil, il éclot : compétences
+                visibles, réseau (cercle, chaîne, étoile…), fiches de contact et opportunités concrètes.
               </p>
             </article>
             <article>

@@ -4,7 +4,7 @@ import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import App from './App.vue'
 import router from './router'
 import './styles/main.css'
-import 'leaflet/dist/leaflet.css'
+import './styles/valuechain-theme.css'
 
 const app = createApp(App)
 const pinia = createPinia()

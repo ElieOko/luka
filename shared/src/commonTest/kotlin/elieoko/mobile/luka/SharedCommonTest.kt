@@ -607,7 +607,7 @@ class LukaDomainTest {
             assertTrue(ny in 0f..1f)
         }
         assertEquals(10, nodes.size)
-        assertTrue(elieoko.mobile.luka.domain.model.ChainGeo.osmTileUrls().size >= 9)
+        assertTrue(nodes.any { it.latitude != 0.0 })
     }
 
     fun valueChainHatchesReadyEggsAndLinksComplementaryRoles() {

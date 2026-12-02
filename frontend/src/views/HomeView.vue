@@ -9,7 +9,6 @@ import { ADVICE, PUBLIC_NEWS } from '@/data/learner'
 import { advicePreviewLimit, learnerUnlocked, offerPreviewLimit } from '@/data/plans'
 import { firstName } from '@/domain/models'
 import { canHatchPercent, profilePercent } from '@/domain/profileCompleteness'
-import { matchesFor } from '@/domain/valueChain'
 import { useCatalogStore } from '@/stores/catalog'
 import { useSessionStore } from '@/stores/session'
 
@@ -21,7 +20,6 @@ const route = useRoute()
 const nest = ref(route.query.vue === 'chaine')
 const learner = computed(() => session.isLearner)
 const ownPercent = computed(() => profilePercent(session.profile))
-const network = computed(() => matchesFor(session.profile))
 const preview = computed(() => {
   const limit = session.profile ? Math.min(6, offerPreviewLimit(session.profile)) : 6
   return catalog.filteredOffers.slice(0, Number.isFinite(limit) ? limit : 6)
@@ -63,10 +61,10 @@ watch(nest, (value) => {
 
     <EggNest
       v-if="nest"
-      :matches="network"
       :own-percent="ownPercent"
       :own-ready="canHatchPercent(ownPercent)"
       :learner="learner"
+      :profile="session.profile"
       @profile="router.push('/app/profil')"
     />
 

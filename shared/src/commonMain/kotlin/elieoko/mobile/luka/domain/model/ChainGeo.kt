@@ -5,7 +5,6 @@ object ChainGeo {
     const val MAX_LAT = 6.0
     const val MIN_LNG = 12.0
     const val MAX_LNG = 32.0
-    const val OSM_ZOOM = 6
 
     private val cityCoords = mapOf(
         "Kolwezi" to (-10.7167 to 25.4667),
@@ -33,19 +32,4 @@ object ChainGeo {
         return nx to ny
     }
 
-    /** Tuiles OSM (z/x/y) couvrant la RDC — attribution © OpenStreetMap. */
-    fun osmTileUrls(): List<String> = listOf(
-        tileUrl(6, 33, 30),
-        tileUrl(6, 34, 30),
-        tileUrl(6, 35, 30),
-        tileUrl(6, 33, 31),
-        tileUrl(6, 34, 31),
-        tileUrl(6, 35, 31),
-        tileUrl(6, 33, 32),
-        tileUrl(6, 34, 32),
-        tileUrl(6, 35, 32),
-    )
-
-    fun tileUrl(z: Int, x: Int, y: Int): String =
-        "https://tile.openstreetmap.org/$z/$x/$y.png"
 }
