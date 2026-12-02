@@ -14,6 +14,7 @@ defineProps<{
         <LukaLogo :height="30" />
       </RouterLink>
       <nav>
+        <a href="/#mission">Mission</a>
         <a href="/#offres">Produit</a>
         <a href="/#chaine">Chaîne</a>
         <a href="/#tarifs">Tarifs</a>

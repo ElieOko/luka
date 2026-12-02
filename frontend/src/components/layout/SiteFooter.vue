@@ -12,6 +12,7 @@ import LukaLogo from '@/components/brand/LukaLogo.vue'
       </div>
       <nav>
         <strong>Produit</strong>
+        <a href="/#mission">Mission</a>
         <a href="/#offres">Produit</a>
         <a href="/#chaine">Chaîne</a>
         <a href="/#tarifs">Tarifs</a>

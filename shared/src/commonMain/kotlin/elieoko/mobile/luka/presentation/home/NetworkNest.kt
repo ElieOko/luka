@@ -5,14 +5,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import elieoko.mobile.luka.domain.model.NetworkMatch
@@ -48,7 +47,7 @@ import elieoko.mobile.luka.presentation.theme.LukaCream
 import elieoko.mobile.luka.presentation.theme.LukaGold
 import elieoko.mobile.luka.presentation.theme.LukaMist
 import elieoko.mobile.luka.presentation.theme.LukaRed
-import elieoko.mobile.luka.presentation.theme.LukaWine
+import elieoko.mobile.luka.domain.model.ChainCohesion
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,8 +64,18 @@ fun NetworkNest(
     val related = remember(sheetNode) { sheetNode?.let { ValueChain.relatedTo(it) }.orEmpty() }
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-        Surface(shape = RoundedCornerShape(22.dp), color = Color.White.copy(alpha = 0.96f)) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = Color.White.copy(alpha = 0.96f),
+            modifier = Modifier.graphicsLayer { rotationZ = -1.2f },
+        ) {
+            Box {
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .background(Brush.horizontalGradient(listOf(LukaRed.copy(0.12f), Color.Transparent))),
+                )
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Chaîne de valeur humaine", color = LukaRed, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
                 Text(
                     if (ownReady) "Ton œuf peut éclore — les profils prêts montrent ce qu’ils savent faire."
@@ -86,60 +95,17 @@ fun NetworkNest(
                     style = MaterialTheme.typography.labelLarge,
                     color = if (ownReady) Color(0xFF2E7D32) else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(440.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(Color(0xFF5A1420), LukaWine, Color(0xFF14080A)),
-                        radius = 900f,
-                    ),
-                )
-                .border(1.dp, Color.White.copy(0.12f), RoundedCornerShape(28.dp)),
-        ) {
-            Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 18.dp)
-                    .size(220.dp, 70.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(Color(0x33210A0C)),
-            )
-            Text(
-                "Touche un œuf pour l’éclore",
-                color = Color.White.copy(0.72f),
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = 14.dp),
-            )
-            BoxWithConstraints(Modifier.fillMaxSize().padding(top = 28.dp, start = 8.dp, end = 8.dp, bottom = 8.dp)) {
-                matches.forEach { match ->
-                    val node = match.node
-                    val eggW = 72.dp
-                    val eggH = 92.dp
-                    HatchingEgg(
-                        node = node,
-                        hatched = node.id in hatchedIds,
-                        onClick = {
-                            selected = node
-                            if (node.hatchable) {
-                                hatchedIds = hatchedIds + node.id
-                            }
-                        },
-                        modifier = Modifier
-                            .offset(
-                                x = (maxWidth * node.x) - eggW / 2,
-                                y = (maxHeight * node.y) - eggH / 2,
-                            )
-                            .size(eggW, eggH),
-                    )
                 }
             }
         }
+        Spacer(Modifier.height(14.dp))
+        OsmMapCard(
+            matches = matches,
+            hatchedIds = hatchedIds,
+            selectedId = sheetNode?.id,
+            onSelect = { selected = it },
+            onHatch = { id -> hatchedIds = hatchedIds + id },
+        )
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             LegendDot(LukaGold, "Prêt à éclore")
@@ -164,6 +130,7 @@ fun NetworkNest(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (sheetNode.hatchable) {
+                    ChainRelationGraph(center = sheetNode, links = related)
                     HatchedProfile(sheetNode, related)
                 } else {
                     IncubatingProfile(sheetNode, ownPercent, onOpenProfile)
@@ -208,6 +175,12 @@ private fun HatchedProfile(node: NetworkNode, related: List<NetworkMatch>) {
                     Text(match.node.displayName, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     Text("${match.score} %", color = LukaRed, fontWeight = FontWeight.Bold)
                 }
+                Text(
+                    ChainCohesion.level(match.score).label,
+                    color = LukaRed,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
                 Text(
                     "${match.node.profession.title} · ${match.node.placeLabel}",
                     style = MaterialTheme.typography.bodySmall,
