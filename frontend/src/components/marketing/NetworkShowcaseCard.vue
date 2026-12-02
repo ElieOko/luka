@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import type { NetworkNode } from '@/domain/valueChain'
 import { isHatchable } from '@/domain/valueChain'
 import { initials, roleLabel } from '@/data/networkShowcase'
+import LukaIcon from '@/components/ui/LukaIcon.vue'
 
 const props = defineProps<{
   node: NetworkNode
@@ -21,7 +22,10 @@ const ini = computed(() => initials(props.node.displayName))
       <p v-if="ready" class="badge">Éclos</p>
       <p v-else class="badge ghost">{{ node.completenessPercent }} %</p>
     </div>
-    <p class="role">{{ node.profession.emoji }} {{ roleLabel(node.chainRole) }}</p>
+    <p class="role">
+      <LukaIcon icon="mdi:label-outline" :size="14" />
+      {{ roleLabel(node.chainRole) }}
+    </p>
     <h3>{{ node.placeLabel }}</h3>
     <p class="desc">{{ node.knowsHow }}</p>
     <footer>
@@ -100,6 +104,9 @@ const ini = computed(() => initials(props.node.displayName))
   font-size: 12px;
   font-weight: 700;
   color: var(--luka-red);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 h3 {
   margin: 0;

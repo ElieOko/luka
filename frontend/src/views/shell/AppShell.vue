@@ -167,6 +167,9 @@ nav a:hover {
 }
 nav a.on {
   color: var(--luka-red);
+  background: linear-gradient(90deg, rgba(227, 27, 35, 0.12), transparent);
+  border-left: 3px solid var(--luka-red);
+  padding-left: 9px;
 }
 .bottom {
   margin-top: auto;

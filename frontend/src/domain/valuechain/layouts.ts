@@ -34,6 +34,22 @@ export const SHAPES = {
     caption: 'Les affinités se regroupent naturellement.',
     hub: false,
     position: (i: number, n: number, W: number, H: number, t = 0) => {
+      const anchors = [
+        [250, 95],
+        [430, 80],
+        [535, 170],
+        [450, 245],
+        [255, 235],
+        [145, 160],
+      ]
+      if (n === 6 && i < 6) {
+        const sx = W / 680
+        const sy = H / 340
+        return {
+          x: anchors[i]![0]! * sx + 6 * Math.sin(t * 1.3 + i * 2),
+          y: anchors[i]![1]! * sy + 6 * Math.cos(t * 1.1 + i),
+        }
+      }
       const r = Math.sqrt((i + 0.5) / n)
       const a = i * 2.399
       return {

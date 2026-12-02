@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import LukaIcon from '@/components/ui/LukaIcon.vue'
 import ValueChainEgg from '@/components/valuechain/ValueChainEgg.vue'
 import ValueChainNetwork from '@/components/valuechain/ValueChainNetwork.vue'
 import ProfileCard from '@/components/valuechain/ProfileCard.vue'
@@ -134,6 +135,7 @@ function toggleRelation(key: string) {
           :class="{ on: shape === key }"
           @click="shape = key as ShapeKey"
         >
+          <LukaIcon icon="mdi:vector-polyline" :size="14" />
           {{ meta.label }}
         </button>
       </div>
@@ -271,9 +273,12 @@ h3 {
   gap: 8px;
 }
 .chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border: 1px solid var(--k-rose);
   background: #fff;
-  border-radius: 999px;
+  border-radius: 10px;
   padding: 6px 12px;
   cursor: pointer;
   font-weight: 600;
